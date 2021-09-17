@@ -5,8 +5,12 @@ import { Wallet } from "@ethersproject/wallet";
 import { blue, green, red } from "chalk";
 import { clear } from "console";
 import dotenv from "dotenv";
-import readline from "readline";
-import { calculateTaxAmount, getClaimableEpochs, isBearBet } from "./lib";
+import {
+  calculateTaxAmount,
+  getClaimableEpochs,
+  isBearBet,
+  sleep,
+} from "./lib";
 import { PancakePredictionV2__factory } from "./types/typechain";
 
 dotenv.config();
@@ -25,26 +29,11 @@ console.log(green("PancakePredictionV2 Bot-Winner"));
 if (!GLOBAL_CONFIG.PRIVATE_KEY) {
   console.log(
     blue(
-      "The private key was not found in .env. Enter the private key here, or enter it in .env, so as not to enter it again."
+      "The private key was not found in .env. Enter the private key to .env and start the program again."
     )
   );
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  rl.question("Enter your private key: ", (privateKey) => {
-    if (!privateKey) {
-      console.log(red("Error, restart a program and try again."));
-
-      process.exit(1);
-    }
-
-    GLOBAL_CONFIG.PRIVATE_KEY = privateKey;
-
-    rl.close();
-  });
+  process.exit(0);
 }
 
 const signer = new Wallet(
@@ -56,9 +45,6 @@ const predictionContract = PancakePredictionV2__factory.connect(
   GLOBAL_CONFIG.PPV2_ADDRESS,
   signer
 );
-
-// Utility Function to use **await sleep(ms)**
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 console.log(
   blue("Starting. Amount to Bet:", GLOBAL_CONFIG.AMOUNT_TO_BET, "BNB"),
